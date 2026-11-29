@@ -16,7 +16,7 @@ Begin["`Private`"]
 (* Standard monomials for a Groebner-basis quotient. *)
 ClearAll[stds];
 Options[stds] = {
-    "MonomialOrder" -> DegreeLexicographic,
+    "MonomialOrder" -> Lexicographic,
     Nothing
 };
 
@@ -48,11 +48,15 @@ stds[gb_List, vars_List, opts:OptionsPattern[]] := stds[gb, vars, opts] = Module
 stds[args__] := utils`Error[utils`MkString["Wrong arguments: ", {args} // InputForm]];
 
 
-(* Companion-matrix representation in a Groebner-basis quotient. *)
 ClearAll[cmat];
-cmat[gb_List, vars_List][fun_] := stds[gb, vars] // RightComposition[
+Options[cmat] = {
+    "MonomialOrder" -> Lexicographic,
+    Nothing
+};
+(* Companion-matrix representation in a Groebner-basis quotient. *)
+cmat[gb_List, vars_List, opts:OptionsPattern[]][fun_] := stds[gb, vars, opts] // RightComposition[
     Map[fun],
-    Map[PolynomialReduce[#, gb, vars]&],
+    Map[PolynomialReduce[#, gb, vars, "MonomialOrder" -> OptionValue["MonomialOrder"]]&],
     Part[#, All, 2]&,
     utils`subjs[vars],
     CoefficientArrays[#, stds[gb, vars] // utils`subjs[vars]]&,
